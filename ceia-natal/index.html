@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎄 Nossa Ceia de Natal</title>
+<meta name="description" content="Escolha o que você vai levar para a nossa ceia de Natal.">
+<meta property="og:title" content="🎄 Nossa Ceia de Natal 🎅">
+<meta property="og:description" content="Escolha o que você vai levar! Toque em “Eu levo!” no item que preferir.">
+<meta name="theme-color" content="#a3192a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf5ec;
+    --bg2: #f3e9da;
+    --card: #ffffff;
+    --text: #2a1d16;
+    --muted: #7a6a5d;
+    --line: #eadfce;
+    --red: #b3202f;
+    --red-strong: #8f1422;
+    --green: #1d7a45;
+    --green-soft: #e3f3e9;
+    --gold: #c9981a;
+    --gold-soft: #fbf1d3;
+    --chip: #f6efe3;
+    --shadow: 0 1px 2px rgba(60,30,10,.06), 0 4px 16px rgba(60,30,10,.06);
+    --header-1: #a3192a;
+    --header-2: #6e0f1b;
+    --snow: rgba(255,255,255,.9);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c1813;
+    --bg2: #10221a;
+    --card: #15291f;
+    --text: #f2ece1;
+    --muted: #a9b5ab;
+    --line: #23402f;
+    --red: #e4525c;
+    --red-strong: #ff6b74;
+    --green: #47c283;
+    --green-soft: #173726;
+    --gold: #f0c14b;
+    --gold-soft: #3a3115;
+    --chip: #1d3528;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    --header-1: #5e0e18;
+    --header-2: #2a070c;
+    --snow: rgba(255,255,255,.75);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+  /* ---------- Luzinhas ---------- */
+  .luzes {
+    position: relative; height: 34px; overflow: hidden;
+    display: flex; justify-content: space-around; align-items: flex-start;
+    padding: 0 6px; background: var(--header-2);
+  }
+  .luzes::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 24px;
+    border-bottom: 2px solid #2d4a2f; border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+  .luz {
+    position: relative; top: 9px; width: 10px; height: 15px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: var(--c); box-shadow: 0 0 10px 2px var(--c);
+    animation: piscar 1.6s ease-in-out infinite; animation-delay: var(--d);
+  }
+  .luz::before { content: ""; position: absolute; top: -4px; left: 2px; width: 6px; height: 5px; background: #3b4a3c; border-radius: 2px; }
+  @keyframes piscar { 0%,100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: .35; box-shadow: none; filter: brightness(.7); } }
+
+  /* ---------- Cabeçalho ---------- */
+  header.topo {
+    position: relative;
+    background: radial-gradient(120% 90% at 50% 0%, var(--header-1), var(--header-2));
+    color: #fff; text-align: center; padding: 18px 16px 22px;
+  }
+  header.topo h1 {
+    font-family: "Mountains of Christmas", Georgia, serif; font-weight: 700;
+    font-size: clamp(30px, 8.5vw, 46px); line-height: 1.05; margin: 2px 0 14px; padding: 0 34px;
+    color: #ffe08a; text-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 18px rgba(255,210,90,.35);
+  }
+  .evento {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,224,138,.35);
+    border-radius: 16px; padding: 10px 14px; max-width: 520px; margin: 0 auto;
+    display: grid; gap: 4px; text-align: left; font-size: 15px;
+  }
+  .evento div { display: flex; gap: 8px; align-items: baseline; }
+  .evento a { color: #ffe08a; }
+  .evento .vazio { opacity: .7; font-style: italic; }
+  .btn-editar-evento {
+    margin-top: 8px; justify-self: start; background: #ffe08a; color: #5a0d16; border: 0;
+    border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
+  }
+  .tema-btn {
+    position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; z-index: 2; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.15); color: #fff; font-size: 18px;
+  }
+
+  /* ---------- Barra fixa do nome ---------- */
+  .barra-nome {
+    position: sticky; top: 0; z-index: 40; background: var(--bg);
+    border-bottom: 1px solid var(--line); padding: 10px 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.05);
+  }
+  .barra-nome .inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  .barra-nome label { font-weight: 700; white-space: nowrap; font-size: 15px; }
+  .barra-nome input {
+    flex: 1; min-width: 0; height: 44px; border-radius: 12px; border: 2px solid var(--line);
+    background: var(--card); padding: 0 12px; font-size: 16px; outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .barra-nome input:focus { border-color: var(--green); }
+  .barra-nome input.alerta { border-color: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 25%, transparent); animation: tremer .4s; }
+  @keyframes tremer { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  .dica-nome { max-width: 640px; margin: 6px auto 0; color: var(--red); font-size: 14px; font-weight: 600; display: none; }
+  .dica-nome.on { display: block; }
+
+  main { max-width: 640px; margin: 0 auto; padding: 14px 14px 120px; position: relative; z-index: 1; }
+
+  .admin-aviso {
+    background: var(--gold-soft); border: 1px solid var(--gold); color: var(--text);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px;
+    display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .admin-aviso button { border: 0; background: transparent; text-decoration: underline; font-size: 14px; color: var(--muted); }
+
+  /* ---------- Progresso ---------- */
+  .progresso { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .progresso .linha { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 15px; }
+  .progresso strong { font-size: 18px; }
+  .trilho { height: 14px; border-radius: 999px; background: var(--bg2); overflow: hidden; }
+  .trilho > div {
+    height: 100%; width: 0; border-radius: 999px; transition: width .6s ease;
+    background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px);
+  }
+  :root[data-theme="dark"] .trilho > div { background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #f6e7e7 10px 20px); }
+
+  /* ---------- Abas ---------- */
+  .abas { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg2); border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+  .abas button {
+    border: 0; background: transparent; padding: 10px; border-radius: 10px; font-weight: 700; color: var(--muted); min-height: 44px;
+  }
+  .abas button[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+  /* ---------- Seções e itens ---------- */
+  section.cat { margin-bottom: 18px; }
+  section.cat h2 { font-size: 19px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  section.cat h2 .emoji { font-size: 24px; }
+  section.cat h2 small { font-size: 12px; font-weight: 600; color: var(--green); background: var(--green-soft); padding: 2px 8px; border-radius: 999px; }
+  .lista { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .item { padding: 12px 14px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+  .item:first-child { border-top: 0; }
+  .item .info { flex: 1; min-width: 0; }
+  .item .nome { font-weight: 650; }
+  .item.ok .nome::before { content: "✅ "; }
+  .quem { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border-radius: 999px;
+    padding: 4px 4px 4px 10px; font-size: 14px; max-width: 100%;
+  }
+  .chip.meu { background: var(--green-soft); outline: 1px solid color-mix(in srgb, var(--green) 40%, transparent); }
+  .chip .obs { color: var(--muted); }
+  .chip .txt { overflow-wrap: anywhere; }
+  .chip .x {
+    border: 0; background: transparent; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; line-height: 1;
+    color: var(--muted); flex: none;
+  }
+  .chip .x:active { background: rgba(0,0,0,.08); }
+  .chip:not(:has(.x)) { padding-right: 10px; }
+  .btn-levo {
+    flex: none; border: 0; border-radius: 12px; min-height: 44px; padding: 0 14px; font-weight: 800;
+    background: var(--green); color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.15); white-space: nowrap;
+  }
+  .btn-levo.tambem { background: transparent; color: var(--green); border: 2px solid var(--green); box-shadow: none; padding: 0 10px; font-size: 14px; }
+  .btn-levo:active { transform: translateY(1px); }
+  .btn-levo[disabled] { opacity: .6; }
+  .vazio-filtro { text-align: center; padding: 28px 10px; color: var(--muted); }
+
+  /* ---------- Outro ---------- */
+  .outro-form { padding: 12px 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .outro-form:first-child { border-top: 0; }
+  .campo {
+    width: 100%; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg);
+    padding: 0 12px; font-size: 16px; outline: none;
+  }
+  .campo:focus { border-color: var(--green); }
+  .outro-form .btn-levo { width: 100%; }
+
+  /* ---------- WhatsApp ---------- */
+  .whats {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 45; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    background: #25d366; color: #073b1c; font-weight: 800; border-radius: 999px; padding: 13px 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.25); white-space: nowrap;
+  }
+  .whats svg { width: 22px; height: 22px; }
+
+  /* ---------- Folha de confirmação ---------- */
+  dialog {
+    border: 0; padding: 0; background: transparent; max-width: 100vw; width: 100%; margin: auto auto 0; color: var(--text);
+  }
+  dialog::backdrop { background: rgba(10,5,5,.5); }
+  .folha {
+    background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    max-width: 640px; margin: 0 auto; display: grid; gap: 12px; animation: subir .25s ease-out;
+  }
+  @media (min-width: 700px) { dialog { margin: auto; } .folha { border-radius: 22px; } }
+  @keyframes subir { from { transform: translateY(40px); opacity: 0; } }
+  .folha h3 { margin: 0; font-size: 20px; }
+  .folha p { margin: 0; color: var(--muted); }
+  .folha label { font-weight: 600; font-size: 14px; display: grid; gap: 4px; }
+  .acoes { display: flex; gap: 10px; }
+  .acoes button { flex: 1; min-height: 48px; border-radius: 12px; border: 0; font-weight: 800; }
+  .btn-sec { background: var(--bg2); }
+  .btn-pri { background: var(--green); color: #fff; }
+  .btn-perigo { background: var(--red); color: #fff; }
+
+  /* ---------- Aviso (toast) ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+    background: #2a1d16; color: #fff; padding: 12px 16px; border-radius: 12px; z-index: 60; opacity: 0;
+    transition: opacity .2s, transform .2s; max-width: calc(100vw - 28px); text-align: center; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,.3); pointer-events: none;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toast.erro { background: var(--red-strong); }
+  :root[data-theme="dark"] .toast:not(.erro) { background: #f2ece1; color: #1b120c; }
+
+  .carregando { text-align: center; padding: 40px 0; color: var(--muted); }
+  .status-rede { text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 0 20px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .luz { animation: none; }
+    #neve { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="neve" aria-hidden="true"></canvas>
+
+<div class="luzes" id="luzes" aria-hidden="true"></div>
+<header class="topo">
+  <button class="tema-btn" id="temaBtn" type="button" aria-label="Alternar modo claro/escuro">🌙</button>
+  <h1>🎄 Nossa Ceia de Natal 🎅</h1>
+  <div class="evento" id="evento">
+    <div>📅 <span id="evData">…</span></div>
+    <div>🕗 <span id="evHora">…</span></div>
+    <div>📍 <span id="evEnd">…</span></div>
+  </div>
+</header>
+
+<div class="barra-nome">
+  <div class="inner">
+    <label for="nome">Seu nome</label>
+    <input id="nome" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex.: Tia Maria" enterkeyhint="done">
+  </div>
+  <div class="dica-nome" id="dicaNome">👆 Digite seu nome aqui antes de escolher.</div>
+</div>
+
+<main>
+  <div id="adminAviso"></div>
+
+  <div class="progresso" aria-live="polite">
+    <div class="linha"><span><strong id="pEsc">0</strong> de <span id="pTot">0</span> itens escolhidos</span><span id="pFalta">—</span></div>
+    <div class="trilho"><div id="pBarra"></div></div>
+  </div>
+
+  <div class="abas" role="tablist">
+    <button role="tab" aria-selected="true" data-filtro="todos" type="button">Todos</button>
+    <button role="tab" aria-selected="false" data-filtro="falta" type="button">Só o que falta</button>
+  </div>
+
+  <div id="lista"><div class="carregando">⏳ Carregando a lista…</div></div>
+  <div class="status-rede" id="statusRede"></div>
+</main>
+
+<footer>Feito com ❤️ para a nossa família · Feliz Natal! 🌟</footer>
+
+<a class="whats" id="whats" href="#" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.250-.46-2.380-1.470-.88-.79-1.47-1.76-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.75-.72 2-1.410.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.43 9.43 0 0 1-4.8-1.31l-.35-.2-3.57.93.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.23-9.43 9.44-9.43a9.38 9.38 0 0 1 6.67 2.77 9.37 9.37 0 0 1 2.76 6.67c0 5.2-4.23 9.43-9.43 9.43zm8.03-17.46A11.27 11.27 0 0 0 12.05.72C5.79.72.7 5.8.7 12.06c0 2 .52 3.95 1.52 5.67L.6 23.6l6.01-1.58a11.33 11.33 0 0 0 5.43 1.38h.01c6.25 0 11.34-5.08 11.34-11.34 0-3.03-1.18-5.88-3.31-8.02z"/></svg>
+  Compartilhar no WhatsApp
+</a>
+
+<dialog id="folha">
+  <form method="dialog" class="folha" id="folhaForm"></form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="assertive"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Configuração (chave pública: pode ficar no código) ----------
+  const SUPABASE_URL = "https://djwznboudnumoihqakna.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_0NUQWfWBvhdSKxVs-xNafA_LfL6bAky";
+
+  const CATEGORIAS = [
+    { nome: "Pratos principais", emoji: "🍗" },
+    { nome: "Sobremesas", emoji: "🍰" },
+    { nome: "Doces de Natal", emoji: "🍫" },
+    { nome: "Frutas", emoji: "🍇" },
+    { nome: "Bebidas", emoji: "🥂", varios: true },
+    { nome: "Descartáveis", emoji: "🍽️", varios: true },
+    { nome: "Outro", emoji: "✨" },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Tema claro/escuro ----------
+  const raiz = document.documentElement;
+  const temaSalvo = localStorage.getItem("ceia_tema");
+  const sistemaEscuro = matchMedia("(prefers-color-scheme: dark)");
+  function aplicarTema(t) {
+    raiz.dataset.theme = t;
+    $("temaBtn").textContent = t === "dark" ? "☀️" : "🌙";
+    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#2a070c" : "#a3192a";
+  }
+  aplicarTema(temaSalvo || (sistemaEscuro.matches ? "dark" : "light"));
+  sistemaEscuro.addEventListener("change", (e) => { if (!localStorage.getItem("ceia_tema")) aplicarTema(e.matches ? "dark" : "light"); });
+  $("temaBtn").onclick = () => {
+    const t = raiz.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("ceia_tema", t);
+    aplicarTema(t);
+  };
+
+  // ---------- Luzinhas ----------
+  (() => {
+    const cores = ["#ff3b3b", "#2ee66b", "#ffd23f", "#3fa9ff", "#ff7ad9"];
+    const n = Math.max(10, Math.min(28, Math.round(innerWidth / 28)));
+    let html = "";
+    for (let i = 0; i < n; i++) html += `<span class="luz" style="--c:${cores[i % cores.length]};--d:${(i % 3) * 0.5 + (i % 2) * 0.25}s"></span>`;
+    $("luzes").innerHTML = html;
+  })();
+
+  // ---------- Neve ----------
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cv = $("neve"), ctx = cv.getContext("2d");
+    let W, H, flocos = [];
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    function tamanho() {
+      W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const qtd = Math.round(Math.min(90, W * H / 9000));
+      flocos = Array.from({ length: qtd }, () => novo(true));
+    }
+    function novo(inicio) {
+      return { x: Math.random() * W, y: inicio ? Math.random() * H : -10, r: Math.random() * 2.2 + 0.8,
+               v: Math.random() * 0.5 + 0.35, a: Math.random() * Math.PI * 2, o: Math.random() * 0.5 + 0.4 };
+    }
+    function quadro() {
+      ctx.clearRect(0, 0, W, H);
+      const escuro = raiz.dataset.theme === "dark";
+      for (const f of flocos) {
+        f.y += f.v; f.a += 0.01; f.x += Math.sin(f.a) * 0.35;
+        if (f.y > H + 5) Object.assign(f, novo(false));
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = escuro ? `rgba(255,255,255,${f.o * 0.8})` : `rgba(190,210,235,${f.o})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(quadro);
+    }
+    addEventListener("resize", tamanho);
+    tamanho(); requestAnimationFrame(quadro);
+  })();
+
+  // ---------- Identidade anônima do aparelho ----------
+  function gerarId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  let DEVICE_ID = localStorage.getItem("ceia_device_id");
+  if (!DEVICE_ID) { DEVICE_ID = gerarId(); localStorage.setItem("ceia_device_id", DEVICE_ID); }
+  let MEU_HASH = null;
+  const hashPronto = crypto.subtle.digest("SHA-256", new TextEncoder().encode(DEVICE_ID)).then((buf) => {
+    MEU_HASH = Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, "0")).join("");
+  });
+
+  // ---------- Link de administração ----------
+  const params = new URLSearchParams(location.search);
+  if (params.get("admin")) {
+    localStorage.setItem("ceia_admin", params.get("admin"));
+    params.delete("admin");
+    const q = params.toString();
+    history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+  }
+  const ADMIN_TOKEN = localStorage.getItem("ceia_admin") || "";
+  let EH_ADMIN = false;
+
+  const headers = { "x-device-id": DEVICE_ID };
+  if (ADMIN_TOKEN) headers["x-admin-token"] = ADMIN_TOKEN;
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    global: { headers },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  // ---------- Nome ----------
+  const campoNome = $("nome");
+  campoNome.value = localStorage.getItem("ceia_nome") || "";
+  campoNome.addEventListener("input", () => {
+    localStorage.setItem("ceia_nome", campoNome.value.trim());
+    if (campoNome.value.trim()) { campoNome.classList.remove("alerta"); $("dicaNome").classList.remove("on"); }
+  });
+  campoNome.addEventListener("keydown", (e) => { if (e.key === "Enter") campoNome.blur(); });
+  function pedirNome() {
+    const nome = campoNome.value.trim();
+    if (nome) return nome;
+    campoNome.classList.remove("alerta"); void campoNome.offsetWidth; campoNome.classList.add("alerta");
+    $("dicaNome").classList.add("on");
+    window.scrollTo({ top: Math.max(0, campoNome.closest(".barra-nome").offsetTop - 2), behavior: "smooth" });
+    campoNome.focus({ preventScroll: true });
+    aviso("Digite seu nome primeiro 😉", true);
+    return null;
+  }
+
+  // ---------- Aviso (toast) ----------
+  let toastT;
+  function aviso(msg, erro = false) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.toggle("erro", erro); t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200);
+  }
+
+  // ---------- Estado ----------
+  let itens = [], assinaturas = [], evento = null, filtro = "todos", carregou = false;
+
+  async function carregar() {
+    const [ri, rs, re] = await Promise.all([
+      sb.from("items").select("id,categoria,nome,permite_varios,ordem,criado_por").order("ordem").order("id"),
+      sb.from("signups").select("id,item_id,nome,observacao,device_id,criado_em").order("criado_em").order("id"),
+      sb.from("event_info").select("data,horario,endereco").eq("id", 1).maybeSingle(),
+    ]);
+    if (ri.error || rs.error) {
+      console.error(ri.error || rs.error);
+      if (!carregou) $("lista").innerHTML = `<div class="carregando">😕 Não consegui carregar a lista. Verifique sua internet e recarregue a página.</div>`;
+      return;
+    }
+    itens = ri.data; assinaturas = rs.data; evento = re.data; carregou = true;
+    await hashPronto;
+    desenhar();
+  }
+
+  let recargaT;
+  function recarregarLogo() { clearTimeout(recargaT); recargaT = setTimeout(carregar, 150); }
+
+  // ---------- Desenho ----------
+  function desenharEvento() {
+    const e = evento || {};
+    const txt = (v, ph) => v && v.trim() ? esc(v) : `<span class="vazio">${ph}</span>`;
+    $("evData").innerHTML = txt(e.data, "Data a definir");
+    $("evHora").innerHTML = txt(e.horario, "Horário a definir");
+    const end = (e.endereco || "").trim();
+    $("evEnd").innerHTML = end && !/a definir/i.test(end)
+      ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}" target="_blank" rel="noopener">${esc(end)}</a>`
+      : txt(end, "Endereço a definir");
+    const box = $("evento");
+    box.querySelector(".btn-editar-evento")?.remove();
+    if (EH_ADMIN) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn-editar-evento"; b.textContent = "✏️ Editar dados do evento";
+      b.onclick = abrirEdicaoEvento;
+      box.appendChild(b);
+    }
+  }
+
+  function desenhar() {
+    desenharEvento();
+    $("adminAviso").innerHTML = EH_ADMIN
+      ? `<div class="admin-aviso"><span>🔑 <b>Modo organizador:</b> você pode remover qualquer nome e editar o evento.</span><button type="button" id="sairAdmin">sair</button></div>`
+      : "";
+    if (EH_ADMIN) $("sairAdmin").onclick = () => { localStorage.removeItem("ceia_admin"); location.reload(); };
+
+    const porItem = new Map();
+    for (const s of assinaturas) {
+      if (!porItem.has(s.item_id)) porItem.set(s.item_id, []);
+      porItem.get(s.item_id).push(s);
+    }
+
+    // Progresso (itens da lista principal; "Outro" não conta)
+    const base = itens.filter((i) => i.categoria !== "Outro");
+    const escolhidos = base.filter((i) => porItem.has(i.id)).length;
+    $("pEsc").textContent = escolhidos;
+    $("pTot").textContent = base.length;
+    const faltam = base.length - escolhidos;
+    $("pFalta").textContent = faltam === 0 ? "🎉 Tudo escolhido!" : `faltam ${faltam}`;
+    $("pBarra").style.width = base.length ? (escolhidos / base.length * 100) + "%" : "0";
+
+    let html = "";
+    let algum = false;
+    for (const cat of CATEGORIAS) {
+      let lista = itens.filter((i) => i.categoria === cat.nome);
+      if (cat.nome === "Outro") {
+        const visiveis = filtro === "falta" ? [] : lista;
+        html += `<section class="cat"><h2><span class="emoji">${cat.emoji}</span>Outro</h2><div class="lista">`;
+        for (const it of visiveis) html += linhaItem(it, porItem.get(it.id) || [], true);
+        html += `<form class="outro-form" id="outroForm" autocomplete="off">
+            <label for="outroNome" style="font-weight:600">Quer levar algo que não está na lista?</label>
+            <input class="campo" id="outroNome" maxlength="80" placeholder="Nome do item (ex.: Panetone caseiro)" required>
+            <input class="campo" id="outroObs" maxlength="80" placeholder="Observação (opcional)">
+            <button class="btn-levo" type="submit">✨ Sugerir e levar</button>
+          </form></div></section>`;
+        continue;
+      }
+      if (filtro === "falta") lista = lista.filter((i) => !porItem.has(i.id));
+      if (!lista.length) continue;
+      algum = true;
+      html += `<section class="cat"><h2><span class="emoji">${cat.emoji}</span>${esc(cat.nome)}${cat.varios ? "<small>várias pessoas podem levar</small>" : ""}</h2><div class="lista">`;
+      for (const it of lista) html += linhaItem(it, porItem.get(it.id) || [], false);
+      html += `</div></section>`;
+    }
+    if (filtro === "falta" && !algum) html = `<div class="vazio-filtro">🎉 Uau! Todos os itens da lista já têm alguém levando.</div>` + html;
+    // preserva o que a pessoa digitava no formulário "Outro"
+    const oN = $("outroNome")?.value || "", oO = $("outroObs")?.value || "";
+    const foco = document.activeElement?.id;
+    $("lista").innerHTML = html;
+    if ($("outroNome")) { $("outroNome").value = oN; $("outroObs").value = oO; }
+    if (foco === "outroNome" || foco === "outroObs") $(foco).focus();
+    $("outroForm").onsubmit = enviarOutro;
+  }
+
+  function linhaItem(it, subs, ehOutro) {
+    const meu = subs.some((s) => s.device_id === MEU_HASH);
+    const chips = subs.map((s) => {
+      const podeTirar = s.device_id === MEU_HASH || EH_ADMIN;
+      return `<span class="chip${s.device_id === MEU_HASH ? " meu" : ""}"><span class="txt">🎅 ${esc(s.nome)}${s.observacao ? ` <span class="obs">· ${esc(s.observacao)}</span>` : ""}</span>${
+        podeTirar ? `<button class="x" type="button" data-liberar="${s.id}" aria-label="Remover ${esc(s.nome)}">✕</button>` : ""}</span>`;
+    }).join("");
+    let botao = "";
+    if (!ehOutro) {
+      if (it.permite_varios) botao = meu ? "" : `<button class="btn-levo${subs.length ? " tambem" : ""}" type="button" data-levar="${it.id}">${subs.length ? "Eu também!" : "Eu levo!"}</button>`;
+      else if (!subs.length) botao = `<button class="btn-levo" type="button" data-levar="${it.id}">Eu levo!</button>`;
+    }
+    const ok = subs.length > 0;
+    return `<div class="item${ok ? " ok" : ""}"><div class="info"><div class="nome">${esc(it.nome)}</div>${chips ? `<div class="quem">${chips}</div>` : ""}</div>${botao}</div>`;
+  }
+
+  // ---------- Ações ----------
+  $("lista").addEventListener("click", (e) => {
+    const levar = e.target.closest("[data-levar]");
+    if (levar) return abrirEscolha(Number(levar.dataset.levar));
+    const lib = e.target.closest("[data-liberar]");
+    if (lib) return abrirLiberar(Number(lib.dataset.liberar));
+  });
+
+  document.querySelectorAll(".abas button").forEach((b) => b.onclick = () => {
+    filtro = b.dataset.filtro;
+    document.querySelectorAll(".abas button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    desenhar();
+  });
+
+  const folha = $("folha"), folhaForm = $("folhaForm");
+  folha.addEventListener("click", (e) => { if (e.target === folha) folha.close(); });
+
+  function abrirEscolha(itemId) {
+    const nome = pedirNome();
+    if (!nome) return;
+    const it = itens.find((i) => i.id === itemId);
+    if (!it) return;
+    folhaForm.innerHTML = `
+      <h3>🎁 Você vai levar: ${esc(it.nome)}</h3>
+      <p>Seu nome vai aparecer como <b>${esc(nome)}</b>.</p>
+      <label>Observação ou quantidade (opcional)
+        <input class="campo" id="obsCampo" maxlength="80" placeholder="Ex.: 2 litros, sem glúten…" enterkeyhint="done">
+      </label>
+      <div class="acoes">
+        <button type="button" class="btn-sec" value="cancelar">Cancelar</button>
+        <button type="submit" class="btn-pri" id="confirmarBtn">Confirmar ✅</button>
+      </div>`;
+    folhaForm.querySelector(".btn-sec").onclick = () => folha.close();
+    folhaForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $("confirmarBtn"); btn.disabled = true; btn.textContent = "Salvando…";
+      const obs = $("obsCampo").value.trim();
+      const { error } = await sb.from("signups").insert({ item_id: itemId, nome, observacao: obs || null, device_id: "definido-pelo-servidor" });
+      folha.close();
+      if (error) tratarErro(error);
+      else aviso(`Oba! Anotado: ${it.nome} 🎉`);
+      carregar();
+    };
+    folha.showModal();
+  }
+
+  function abrirLiberar(signupId) {
+    const s = assinaturas.find((x) => x.id === signupId);
+    if (!s) return;
+    const it = itens.find((i) => i.id === s.item_id) || { nome: "item" };
+    const doOutro = s.device_id !== MEU_HASH;
+    folhaForm.innerHTML = `
+      <h3>Liberar “${esc(it.nome)}”?</h3>
+      <p>${doOutro ? `O nome de <b>${esc(s.nome)}</b> será removido deste item.` : "Seu nome sai deste item e ele fica livre para outra pessoa."}</p>
+      <div class="acoes">
+        <button type="button" class="btn-sec">Cancelar</button>
+        <button type="submit" class="btn-perigo" id="liberarBtn">Liberar</button>
+      </div>`;
+    folhaForm.querySelector(".btn-sec").onclick = () => folha.close();
+    folhaForm.onsubmit = async (e) => {
+      e.preventDefault();
+      $("liberarBtn").disabled = true;
+      let res;
+      // Item sugerido em "Outro": apaga o próprio item (a assinatura vai junto).
+      if (it.categoria === "Outro" && (it.criado_por === MEU_HASH || EH_ADMIN)) res = await sb.from("items").delete().eq("id", it.id).select("id");
+      else res = await sb.from("signups").delete().eq("id", signupId).select("id");
+      folha.close();
+      if (res.error) tratarErro(res.error);
+      else if (!res.data?.length) aviso("Você só pode liberar o seu próprio nome.", true);
+      else aviso("Item liberado 👍");
+      carregar();
+    };
+    folha.showModal();
+  }
+
+  async function enviarOutro(e) {
+    e.preventDefault();
+    const nome = pedirNome();
+    if (!nome) return;
+    const nomeItem = $("outroNome").value.trim();
+    const obs = $("outroObs").value.trim();
+    if (!nomeItem) { $("outroNome").focus(); return; }
+    const btn = e.target.querySelector("button"); btn.disabled = true;
+    const ri = await sb.from("items").insert({ categoria: "Outro", nome: nomeItem, permite_varios: false, ordem: 0 }).select("id").single();
+    if (ri.error) { btn.disabled = false; return tratarErro(ri.error); }
+    const rs = await sb.from("signups").insert({ item_id: ri.data.id, nome, observacao: obs || null, device_id: "definido-pelo-servidor" });
+    if (rs.error) { await sb.from("items").delete().eq("id", ri.data.id); btn.disabled = false; return tratarErro(rs.error); }
+    $("outroNome").value = ""; $("outroObs").value = "";
+    aviso(`Oba! Anotado: ${nomeItem} 🎉`);
+    carregar();
+  }
+
+  function tratarErro(error) {
+    console.error(error);
+    if (error.code === "23505") aviso("Alguém acabou de escolher este item 😅", true);
+    else if (error.code === "23503") aviso("Este item não existe mais.", true);
+    else if (error.code === "23514") aviso("Confira o texto: nome até 40 e observação até 80 letras.", true);
+    else aviso("Ops, não deu certo. Tente de novo.", true);
+  }
+
+  function abrirEdicaoEvento() {
+    const e = evento || {};
+    folhaForm.innerHTML = `
+      <h3>✏️ Dados do evento</h3>
+      <label>Data <input class="campo" id="edData" maxlength="80" value="${esc(e.data)}" placeholder="Quinta-feira, 24 de dezembro"></label>
+      <label>Horário <input class="campo" id="edHora" maxlength="40" value="${esc(e.horario)}" placeholder="20h"></label>
+      <label>Endereço <input class="campo" id="edEnd" maxlength="160" value="${esc(e.endereco)}" placeholder="Rua, número, bairro"></label>
+      <div class="acoes">
+        <button type="button" class="btn-sec">Cancelar</button>
+        <button type="submit" class="btn-pri" id="salvarEv">Salvar</button>
+      </div>`;
+    folhaForm.querySelector(".btn-sec").onclick = () => folha.close();
+    folhaForm.onsubmit = async (ev) => {
+      ev.preventDefault();
+      $("salvarEv").disabled = true;
+      const { data, error } = await sb.from("event_info")
+        .update({ data: $("edData").value.trim(), horario: $("edHora").value.trim(), endereco: $("edEnd").value.trim() })
+        .eq("id", 1).select("id");
+      folha.close();
+      if (error || !data?.length) aviso("Não foi possível salvar (link de organizador inválido?).", true);
+      else aviso("Dados do evento atualizados ✨");
+      carregar();
+    };
+    folha.showModal();
+  }
+
+  // ---------- WhatsApp ----------
+  const linkPublico = location.origin + location.pathname;
+  $("whats").href = "https://wa.me/?text=" + encodeURIComponent("🎄 Vem pra nossa ceia de Natal! Escolha o que vai levar aqui: " + linkPublico);
+
+  // ---------- Tempo real ----------
+  function conectarTempoReal() {
+    sb.channel("ceia")
+      .on("postgres_changes", { event: "*", schema: "public", table: "signups" }, recarregarLogo)
+      .on("postgres_changes", { event: "*", schema: "public", table: "items" }, recarregarLogo)
+      .on("postgres_changes", { event: "*", schema: "public", table: "event_info" }, recarregarLogo)
+      .on("system", {}, (m) => {
+        // só a partir daqui as mudanças do banco chegam de fato
+        if (m && m.extension === "postgres_changes" && m.status === "ok") {
+          $("statusRede").textContent = "🟢 Atualizando em tempo real";
+          recarregarLogo();
+        }
+      })
+      .subscribe((status) => {
+        if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") $("statusRede").textContent = "🟡 Reconectando…";
+        if (status === "SUBSCRIBED") recarregarLogo();
+      });
+  }
+  // rede de segurança: confere a lista de tempos em tempos
+  setInterval(() => { if (!document.hidden) carregar(); }, 30000);
+  // Celular "dormiu"? Ao voltar para a página, busca tudo de novo.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) carregar(); });
+  addEventListener("online", carregar);
+
+  // ---------- Início ----------
+  (async () => {
+    if (ADMIN_TOKEN) {
+      const { data } = await sb.rpc("verificar_admin");
+      EH_ADMIN = data === true;
+      if (!EH_ADMIN) { localStorage.removeItem("ceia_admin"); aviso("Link de organizador inválido.", true); }
+    }
+    await carregar();
+    conectarTempoReal();
+  })();
+})();
+</script>
+</body>
+</html>
