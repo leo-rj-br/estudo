@@ -96,6 +96,17 @@ drop trigger if exists trg_signups_antes on public.signups;
 create trigger trg_signups_antes before insert on public.signups
   for each row execute function public.signups_antes_de_inserir();
 
+create or replace function public.signups_antes_de_alterar()
+returns trigger language plpgsql as $$
+begin
+  new.observacao := nullif(btrim(coalesce(new.observacao, '')), '');
+  return new;
+end $$;
+
+drop trigger if exists trg_signups_alterar on public.signups;
+create trigger trg_signups_alterar before update on public.signups
+  for each row execute function public.signups_antes_de_alterar();
+
 create or replace function public.items_antes_de_inserir()
 returns trigger language plpgsql as $$
 begin
@@ -127,6 +138,9 @@ grant select, insert, delete on public.items, public.signups to anon, authentica
 grant select, update on public.event_info to anon, authenticated;
 revoke all on public.admin_secret from anon, authenticated;
 revoke update on public.signups, public.items from anon, authenticated;
+-- Cada pessoa pode editar SÓ a observação da própria escolha (nome, item e
+-- aparelho continuam travados).
+grant update (observacao) on public.signups to anon, authenticated;
 
 -- items: todos leem; qualquer um pode criar um item SÓ na seção "Outro";
 -- quem criou (ou o organizador) pode apagar o item "Outro".
@@ -154,6 +168,11 @@ create policy signups_inserir on public.signups for insert to anon, authenticate
 drop policy if exists signups_apagar on public.signups;
 create policy signups_apagar on public.signups for delete to anon, authenticated
   using (device_id = public.meu_device_hash() or public.is_admin());
+
+drop policy if exists signups_editar_obs on public.signups;
+create policy signups_editar_obs on public.signups for update to anon, authenticated
+  using (device_id = public.meu_device_hash())
+  with check (device_id = public.meu_device_hash());
 
 -- event_info: todos leem; só o organizador altera.
 drop policy if exists event_ler on public.event_info;

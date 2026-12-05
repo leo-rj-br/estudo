@@ -266,12 +266,16 @@
   .assin .nome { font-weight: 700; color: var(--pine-text); overflow-wrap: anywhere; }
   .assin .obs { color: var(--muted); overflow-wrap: anywhere; }
   .assin .voce { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pine-text); opacity: .75; }
-  .btn-liberar {
+  .btn-liberar, .btn-obs {
     position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px;
     border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--wine-text); transition: background-color .15s ease;
   }
-  .btn-liberar::before { content: ""; position: absolute; inset: -6px -2px; } /* área de toque ≥ 44px */
+  .btn-liberar::before, .btn-obs::before { content: ""; position: absolute; inset: -6px -2px; } /* área de toque ≥ 44px */
   .btn-liberar:hover { background: var(--wine-soft); }
+  .btn-obs { color: var(--pine-text); }
+  .btn-obs:hover { background: color-mix(in srgb, var(--pine-text) 12%, transparent); }
+  .assin .acoes-pill { flex: none; display: flex; align-items: center; margin-left: auto; }
+  .assin li.minha { flex-wrap: wrap; row-gap: 0; }
   .btn-levo {
     flex: none; min-height: 44px; padding: 0 16px; margin-top: 0; border-radius: 12px;
     background: var(--wine); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .01em; white-space: nowrap;
@@ -688,7 +692,7 @@
       const pode = minha || EH_ADMIN;
       return `<li class="${minha ? "minha" : ""}">
         <span class="quem">${ic("check", "ic-sm")}<span class="nome">${esc(s.nome)}</span>${minha ? `<span class="voce">você</span>` : ""}${s.observacao ? `<span class="obs">— ${esc(s.observacao)}</span>` : ""}</span>
-        ${pode ? `<button class="btn-liberar" type="button" data-liberar="${s.id}" aria-label="${minha ? `Liberar ${esc(it.nome)}` : `Remover ${esc(s.nome)} de ${esc(it.nome)}`}">${ic("trash", "ic-sm")}${minha ? "Liberar" : "Remover"}</button>` : ""}
+        ${pode ? `<span class="acoes-pill">${minha ? `<button class="btn-obs" type="button" data-obs="${s.id}" aria-label="${s.observacao ? "Editar" : "Adicionar"} observação em ${esc(it.nome)}">${ic("lapis", "ic-sm")}${s.observacao ? "Editar obs." : "Obs."}</button>` : ""}<button class="btn-liberar" type="button" data-liberar="${s.id}" aria-label="${minha ? `Liberar ${esc(it.nome)}` : `Remover ${esc(s.nome)} de ${esc(it.nome)}`}">${ic("trash", "ic-sm")}${minha ? "Liberar" : "Remover"}</button></span>` : ""}
       </li>`;
     }).join("");
     let botao = "";
@@ -706,6 +710,8 @@
     if (levar) return abrirEscolha(Number(levar.dataset.levar));
     const lib = e.target.closest("[data-liberar]");
     if (lib) return abrirLiberar(Number(lib.dataset.liberar));
+    const obs = e.target.closest("[data-obs]");
+    if (obs) return abrirObs(Number(obs.dataset.obs));
   });
 
   document.querySelectorAll(".abas button").forEach((b) => b.onclick = () => {
@@ -774,6 +780,37 @@
       carregar();
     };
     folha.showModal();
+  }
+
+  function abrirObs(signupId) {
+    const s = assinaturas.find((x) => x.id === signupId);
+    if (!s || s.device_id !== MEU_HASH) return;
+    const it = itens.find((i) => i.id === s.item_id) || { nome: "item" };
+    folhaForm.innerHTML = `
+      <div><p class="eyebrow">${s.observacao ? "Editar observação" : "Adicionar observação"}</p><h3>${esc(it.nome)}</h3></div>
+      <label for="obsCampo"><span>Observação ou quantidade <span class="dica">(deixe vazio para tirar)</span></span>
+        <input class="campo" id="obsCampo" maxlength="80" placeholder="Ex.: 2 litros, sem glúten…" enterkeyhint="done">
+      </label>
+      <div class="acoes">
+        <button type="button" class="btn-sec">Cancelar</button>
+        <button type="submit" class="btn-pri" id="obsBtn">${ic("check", "ic-sm")}Salvar</button>
+      </div>`;
+    $("obsCampo").value = s.observacao || "";
+    folhaForm.querySelector(".btn-sec").onclick = () => folha.close();
+    folhaForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const v = $("obsCampo").value.trim();
+      if (v === (s.observacao || "")) return folha.close();
+      ocupado($("obsBtn"), "Salvando…");
+      const { data, error } = await sb.from("signups").update({ observacao: v || null }).eq("id", signupId).select("id");
+      folha.close();
+      if (error) tratarErro(error);
+      else if (!data?.length) aviso("Não deu para salvar: esse item pode ter sido liberado.", "erro");
+      else aviso(v ? "Observação salva." : "Observação removida.", v ? "ok" : "info");
+      carregar();
+    };
+    folha.showModal();
+    const c = $("obsCampo"); c.focus(); c.setSelectionRange(c.value.length, c.value.length);
   }
 
   async function enviarOutro(e) {

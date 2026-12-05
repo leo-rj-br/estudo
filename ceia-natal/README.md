@@ -20,6 +20,7 @@ Site público, sem login, onde cada convidado escolhe o que vai levar.
   `signups.device_id`, calculado pelo próprio servidor. Por isso dá para ler a
   lista inteira sem conseguir se passar por outra pessoa.
 - **Remover** uma escolha: só o mesmo aparelho (o hash bate) ou o organizador.
+- **Editar a observação** de uma escolha: só o mesmo aparelho, e só a coluna `observacao` (nome e item continuam travados).
 - **Escolha única:** um índice único em `signups(item_id) where unico` garante
   que, se duas pessoas tocarem ao mesmo tempo, só a primeira entra. A segunda
   vê "Alguém acabou de escolher este item".
