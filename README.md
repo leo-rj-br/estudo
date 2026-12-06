@@ -180,6 +180,48 @@ guardado.
 
 ---
 
+## Livraria
+
+O catálogo dos livros novos da livraria fica em
+[`estudo.comunidademanifesto.com/livraria/`](https://estudo.comunidademanifesto.com/livraria/):
+capa e sinopse de cada título, busca por título, autor ou editora, filtro por tema e
+uma ficha para cada livro. A ficha tem link próprio para mandar a alguém, por exemplo
+`estudo.comunidademanifesto.com/livraria/#mundo-plural`.
+
+**O único arquivo a editar é [`livraria/livros.js`](livraria/livros.js).** Ele traz
+a data e a distribuidora da remessa, a lista de temas e os livros:
+
+| Campo | Obrigatório | O que é |
+|---|---|---|
+| `id` | sim | identificador do livro e do link da ficha. Só minúsculas, números e hífens: `o-grande-divorcio` |
+| `titulo` | sim | como aparece na capa, só com a primeira letra maiúscula |
+| `subtitulo` | não | |
+| `autor` | não | autores, organizadores ou tradutores, como devem aparecer |
+| `editora` | sim | |
+| `tema` | sim | o `id` de um dos `temas` do arquivo |
+| `capa` | sim | nome base da imagem da capa, normalmente igual ao `id` |
+| `nota` | não | etiqueta curta sobre a capa: série, volume, "Infantil" |
+| `sinopse` | sim | lista de parágrafos |
+
+**Capas:** cada livro tem duas imagens em `livraria/capas/`, com o nome base de
+`capa`: `<capa>-400.webp` (400 px de largura) e `<capa>-696.webp` (696 px). A capa deve
+ser plana, de frente e sem fundo. O site desenha o livro em perspectiva.
+
+**Remessa nova:** trocar `remessa.data` e substituir `livros` pela nova lista. Os
+números do topo da página saem da própria lista. As capas antigas que não forem mais
+usadas podem ser apagadas.
+
+**Antes de publicar:** `node scripts/validar-livraria.js`. Ele confere a sintaxe, os
+campos obrigatórios, os ids repetidos, os temas e se as duas imagens de cada capa
+existem. O workflow de publicação roda o mesmo teste e bloqueia a publicação se ele
+falhar.
+
+As capas e as sinopses vieram do catálogo da Plenitude, distribuidora da remessa de
+4 de dezembro de 2026. Quando a imagem de lá era um mockup em 3D ou estava em baixa
+resolução, a capa plana foi tirada do site da editora (Vida Nova) ou da Martins Fontes.
+
+---
+
 ## Design
 
 O sistema visual segue a linguagem do Notion, a partir das referências fornecidas:
@@ -231,6 +273,12 @@ assets/css/fonts.css     @font-face das fontes locais
 assets/fonts/            Inter e Newsreader (OFL 1.1)
 assets/img/              fotos em WebP, logotipos em SVG e o cartão social
 assets/js/app.js         interface
+livraria/livros.js       ← o catálogo da livraria (o único arquivo a editar nela)
+livraria/capas/          capas dos livros em WebP, 400 e 696 px
+livraria/index.html      página da livraria
+livraria/livraria.css    estilos próprios do catálogo, sobre o app.css
+livraria/livraria.js     interface do catálogo
+scripts/                 validadores rodados antes de cada publicação
 CNAME                    domínio para o GitHub Pages
 ```
 
@@ -248,8 +296,8 @@ no Unsplash.
 O site é publicado pelo workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml),
 a cada push na `main`. Ele faz duas coisas, nessa ordem:
 
-1. Roda `node scripts/validar-calendario.js`
-2. Só se passar, publica no GitHub Pages
+1. Roda `node scripts/validar-calendario.js` e `node scripts/validar-livraria.js`
+2. Só se os dois passarem, publica no GitHub Pages
 
 **Se a validação falhar, a publicação não acontece — o site continua no ar na
 última versão que passou.** Antes disso existia, um erro de sintaxe em
