@@ -32,6 +32,9 @@ jobs:
       - name: Validar data/calendario.js
         run: node scripts/validar-calendario.js
 
+      - name: Validar livraria/livros.js
+        run: node scripts/validar-livraria.js
+
       - name: Preparar o Pages
         uses: actions/configure-pages@v5
 
