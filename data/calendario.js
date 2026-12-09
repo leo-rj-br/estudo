@@ -363,6 +363,7 @@ window.ESTUDO = {
       ],
       responsavel: 'Bel',
       foto: 'rua',
+      video: 'https://www.youtube.com/watch?v=ZLi4jUrN4u0',
       resumo:
         'A igreja antiga cresceu contra todos os prognósticos por meio da catequese: instrução paciente, em perguntas e respostas, que os novos aprendiam e os mais velhos aprofundavam. Horton cita Packer e Parrett — “jamais nos movemos saindo do Evangelho; vamos em frente para o Evangelho”. Depois trata dos filhos como ramos emergentes, num contraste que incomoda: o mercado sabe muito bem quanto vale formar alguém desde cedo.',
     },
