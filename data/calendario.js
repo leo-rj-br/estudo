@@ -350,6 +350,7 @@ window.ESTUDO = {
       ],
       responsavel: 'Eduardo',
       foto: 'rua',
+      video: 'https://www.youtube.com/watch?v=-G7llcUs0oI',
       resumo:
         'Cada tradição imagina o Reino à sua maneira: escada, mosteiro, escola, mercado. Deus o imagina como jardim. E jardim não tem atalho — solo profundo, mato arrancado, poda, e um Mestre da Vinha que não quebra o ramo ferido (Is 42.3). O sábado entra como o “cinturão verde” que protege esse tempo do cultivo predatório, e o capítulo fecha com uma fórmula prática: reduzir as distrações, reutilizar o que Deus já nos deu, reciclar.',
     },
