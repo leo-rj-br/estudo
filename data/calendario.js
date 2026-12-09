@@ -381,6 +381,7 @@ window.ESTUDO = {
       ],
       responsavel: 'Alamo',
       foto: 'vizinhanca',
+      video: 'https://www.youtube.com/watch?v=PXXBaylUz40',
       resumo:
         '“Vocês não vão mudar o mundo, portanto nem tentem” — a provocação de um discurso de formatura abre o capítulo mais direto do livro. Horton separa pessoas de projetos com uma pergunta que fica: será que gostamos do nosso vizinho? É bem mais fácil servi-lo do que ter prazer nele. Depois distingue os dois sacrifícios do Antigo Testamento, ação de graças e culpa, para mostrar que o Dia do Senhor é receber um reino — não construí-lo.',
     },
